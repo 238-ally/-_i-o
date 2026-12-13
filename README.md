@@ -16,6 +16,7 @@
 8时:吞吐量为2234.3张/秒±59.4
 在num_workers=4最优的情况下,改变prefetch_factor的值对吞吐量的影响几乎可以忽略
 
+
 ## 3:固定num_workers=4,prefetch_factor=2,改变persistent算吞吐量:
 True时:吞吐量为3127.8张/秒±25.6
 False时:吞吐量为2194.4张/秒±12.7

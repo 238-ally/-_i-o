@@ -1,26 +1,30 @@
-import os
-import random
-import numpy as np
-from PIL import Image,ImageDraw
+import os   #操作系统接口:路径拼接,建目录,取文件大小哦啊,遍历目录
+import random  #生成随机数
+import numpy as np #数组计算:生成坐标网络,拼像素矩阵
+from PIL import Image,ImageDraw  #图像处理:Image建图存图,ImageDraw在图画中写字画画
 
+#确定数据根目录,10个类别,每个类别5000张图片,像素224*224
 ROOT ="data/train"
 NUM_CLASSES=10            
 NUM_PER_CLASS=5000
 SIZE=224
 
 #np.mgrid[]:生成坐标网络
+#0:size表示坐标从0~SIZE-1
+#.astype(np.unit8)表示转成8位无符号整数
+#Image.fromarray()表示把numpy数组转成PIL Image对象,这样接下来才能用PIL画图
 def make_image(class_idx,img_idx):
     yy,xx=np.mgrid[0:SIZE,0:SIZE]
-    base=class_idx*25
+    base=class_idx*25    #每个类别有一个色偏移
     arr=np.stack([
-        (xx*225//SIZE+base)%256,
-        (yy*255//SIZE+base+60)%256,
-        ((xx+yy)*225//(2*SIZE)+base+120)%256,
+        (xx*225//SIZE+base)%256,     #按列渐变
+        (yy*255//SIZE+base+60)%256,   #按行渐变
+        ((xx+yy)*225//(2*SIZE)+base+120)%256, #按行列渐变
     ],axis=-1).astype(np.uint8)
     img=Image.fromarray(arr)
 
 #画随机图形
-    draw=ImageDraw.Draw(img)
+    draw=ImageDraw.Draw(img)   #创建画图对象,可以在img上画图写字
     for _ in range(3):
         x1,y1=random.randint(0,SIZE-60),random.randint(0,SIZE-60)
         x2,y2=x1+random.randint(30,60),y1+random.randint(30,60)
@@ -30,6 +34,9 @@ def make_image(class_idx,img_idx):
     draw.text((10,10),f"class{class_idx} #{img_idx}",fill=(255,255,255))
     return img
 
+
+#os.path.join把路径和文件名称拼接在一起
+#os.makedies在磁盘上创建目录
 def main():
     total=0
     for c in range(NUM_CLASSES):

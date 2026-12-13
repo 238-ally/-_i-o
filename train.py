@@ -3,19 +3,27 @@ import torch
 from torchvision import datasets,transforms
 from torch.utils.data import DataLoader
 
+#单次遍历的吞吐量
+#ImageFolder属于torch vision中的datasets,专门读取按文件夹分类的图片数据
 def measure(workers,prefetch=2,persistent=False):
     dataset=datasets.ImageFolder(
         root="data/train",
         transform=transforms.ToTensor()
     )
 
+#prefetch_factor是提前准备好几批数据
+#!!!不是多线程不是多线程
+#因为有GIL的存在同一进程同一时刻最多有一个线程执行
+#在现在这个场景下,数据读取要进行JPEG解码,这是属于CPU密集而不是io
+#多线程并发是cpu计算和数据加载在时间上重叠,而现在的场景是prefetch已经提前准备好都在等待cpu的使用
+#persistence_worker在这里本质就是进程池
     loader=DataLoader(
-        dataset,
+        dataset,       #数据源,告诉DataLoader去哪里读数据
         batch_size=64,
         shuffle=False,
         num_workers=workers,
-        prefetch_factor=prefetch if workers>0 else None,
-        persistent_workers=persistent if workers>0 else False,
+        prefetch_factor=prefetch if workers>0 else None,  #每个worker提前准备几批数据
+        persistent_workers=persistent if workers>0 else False,  #跨epoch使用进程
     )
 
     t0=time.perf_counter()
